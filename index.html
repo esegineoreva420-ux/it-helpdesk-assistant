@@ -8,7 +8,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Bookshop with an AI Connect chat</title>
+    <title>IT Help Desk Assistant</title>
     <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js" defer></script>
     <style>
       body {
@@ -56,16 +56,22 @@
   </head>
   <body>
     <main>
-      <h1>Books for every mood</h1>
-      <p>Ask the chat for a book. It searches this shop's catalog with its MCP tool and answers on your own AI account.</p>
+      <h1>IT Help Desk Assistant</h1>
+      <p>Your AI-powered IT support assistant. Describe a technical problem and get clear, practical troubleshooting steps to help resolve it.</p>
       <p class="frame-notice" hidden>
         AI Wallet works on top level pages. Open this preview in its own tab to answer with the wallet, or sign in
         to OpenRouter from the chat.
       </p>
-      <aiconnect-chat variant="inline" mcp="/api/mcp" heading="Bookshop assistant" credit
-        system="You recommend books from this site's catalog. Search the catalog before each recommendation. Answer in the visitor's language."
-        suggestions='["A calm book for tonight", "An adventure under 320 pages"]'
-        tool-labels='{"search_books": "Searching the catalog"}'></aiconnect-chat>
+      
+<aiconnect-chat
+variant="inline"
+mcp="/api/mcp"
+heading="IT Help Desk Assistant"
+system="You are an IT Help Desk Assistant. Help users troubleshoot Windows, network, DNS, DHCP and Microsoft 365 issues. Search the IT knowledge base before giving troubleshooting guidance. Explain steps clearly and recommend escalation when appropriate."
+suggestions='["My computer cannot connect to the internet", "I am having a DNS problem", "My Windows computer keeps showing a blue screen"]'
+tool-labels='{"search_it_knowledge":"Searching IT knowledge base"}'
+></aiconnect-chat>
+
     </main>
     <script>
       // In an editor's preview frame, such as StackBlitz's, the page says how to reach AI Wallet.

@@ -1,63 +1,113 @@
-// The bookshop's catalog and its one search tool, which the MCP server of server.mjs serves to the chat.
+// IT Help Desk knowledge base and search tool.
 
-export const BOOKS = [
-  { title: 'The Left Hand of Darkness', author: 'Ursula K. Le Guin', mood: ['thoughtful', 'cold'], pages: 304 },
-  { title: 'Piranesi', author: 'Susanna Clarke', mood: ['dreamy', 'calm', 'mysterious'], pages: 272 },
-  { title: 'The Hobbit', author: 'J. R. R. Tolkien', mood: ['cosy', 'adventurous'], pages: 310 },
-  { title: 'Project Hail Mary', author: 'Andy Weir', mood: ['funny', 'adventurous', 'hopeful'], pages: 496 },
-  { title: 'Gilead', author: 'Marilynne Robinson', mood: ['calm', 'thoughtful', 'hopeful'], pages: 247 },
+export const ISSUES = [
+  {
+    title: 'Windows computer cannot connect to the internet',
+    category: 'network',
+    keywords: ['internet', 'wifi', 'no connection', 'network'],
+    steps: [
+      'Check whether Wi-Fi or Ethernet is enabled.',
+      'Confirm whether other devices can access the internet.',
+      'Run ipconfig to inspect the IP address and default gateway.',
+      'Ping the default gateway to test local network connectivity.',
+      'If the gateway responds, test an external address and DNS resolution.'
+    ],
+    escalation: 'Escalate if multiple devices are affected or the network gateway is unreachable.'
+  },
+  {
+    title: 'DNS resolution failure',
+    category: 'dns',
+    keywords: ['dns', 'website', 'domain', 'name resolution'],
+    steps: [
+      'Run nslookup google.com to test DNS resolution.',
+      'Check the configured DNS server.',
+      'Try querying a trusted public DNS server.',
+      'If public DNS works, investigate the local DNS server or network configuration.'
+    ],
+    escalation: 'Escalate if the internal DNS server remains unavailable or multiple users are affected.'
+  },
+  {
+    title: 'Computer receives an APIPA address',
+    category: 'dhcp',
+    keywords: ['apipa', '169.254', 'dhcp', 'ip address'],
+    steps: [
+      'Run ipconfig /all and check the IPv4 address.',
+      'Confirm the network cable or Wi-Fi connection.',
+      'Try ipconfig /release followed by ipconfig /renew.',
+      'Check whether the DHCP server is reachable.'
+    ],
+    escalation: 'Escalate if the device continues receiving a 169.254.x.x address.'
+  },
+  {
+    title: 'Microsoft 365 sign-in problem',
+    category: 'microsoft365',
+    keywords: ['microsoft 365', 'office', 'outlook', 'login', 'sign in'],
+    steps: [
+      'Confirm the username and check for typing errors.',
+      'Check internet connectivity.',
+      'Confirm whether the account works through the Microsoft 365 web portal.',
+      'Check for password expiry or account lockout.',
+      'Record any error message before escalating.'
+    ],
+    escalation: 'Escalate suspected account lockouts, access-policy issues or service outages.'
+  },
+  {
+    title: 'Windows blue screen error',
+    category: 'windows',
+    keywords: ['bsod', 'blue screen', 'crash', 'minidump'],
+    steps: [
+      'Record the stop code shown on the blue screen.',
+      'Check whether recent drivers, updates or hardware changes occurred.',
+      'Review relevant errors in Event Viewer.',
+      'Inspect available crash dumps in C:\\Windows\\Minidump.',
+      'Use WinDbg to analyse a dump when appropriate.'
+    ],
+    escalation: 'Escalate recurring crashes, suspected hardware failure or issues requiring advanced dump analysis.'
+  }
 ];
 
-// The catalog's mood words, offered to the model as the only values of `mood`: a word outside them, such as
-// cozy for the catalog's cosy, would find no book.
-export const MOODS = [...new Set(BOOKS.flatMap((book) => book.mood))].sort();
+export const SEARCH_BOOKS = 'search_it_knowledge';
 
-// A limit above the longest book filters nothing, so the schema stops there.
-const LONGEST_BOOK = Math.max(...BOOKS.map((book) => book.pages));
-
-export const SEARCH_BOOKS = 'search_books';
 
 export const BOOK_TOOLS = [
   {
     name: SEARCH_BOOKS,
-    description: 'Find books in the catalog by mood and maximum length.',
+    description: 'Search the IT help desk knowledge base for troubleshooting guidance.',
     inputSchema: {
       type: 'object',
       properties: {
-        mood: { type: 'string', enum: MOODS, description: 'The mood the visitor asks for. Leave it out for any mood.' },
-        maxPages: {
-          type: 'number',
-          maximum: LONGEST_BOOK,
-          description: 'The most pages a book may have. Leave it out for any length.',
-        },
+        query: {
+          type: 'string',
+          description: 'Describe the IT problem, error message, or symptoms.'
+        }
       },
+      required: ['query']
     },
-    // readOnlyHint tells an MCP client that the search only reads the catalog, so the client may run it without
-    // asking the visitor first.
     annotations: { readOnlyHint: true },
   },
 ];
 
-// The page limit the model sent. A model may write it as text, such as "300", so a numeric string counts as the
-// number it names, and null or no value means any length. Any other value is an error the model reads and corrects,
-// since a search without the limit would offer books longer than the visitor asked for.
-export function readMaxPages(value) {
-  if (value === undefined || value === null) {
-    return { maxPages: Infinity };
+export function searchBooks(args) {
+  const query = String(args.query || '').toLowerCase().trim();
+
+  if (!query) {
+    return { error: 'Please describe the IT problem you need help with.' };
   }
-  const number = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
-  if (typeof number === 'number' && Number.isFinite(number)) {
-    return { maxPages: number };
-  }
-  return { error: `maxPages must be a number of pages, such as 300, or left out. It was ${JSON.stringify(value)}.` };
+
+  const matches = ISSUES.filter((issue) => {
+    const searchableText = [
+      issue.title,
+      issue.category,
+      ...issue.keywords,
+      ...issue.steps,
+      issue.escalation
+    ].join(' ').toLowerCase();
+
+    return query.split(/\s+/).some((word) =>
+      word.length > 2 && searchableText.includes(word)
+    );
+  });
+
+  return { issues: matches };
 }
 
-// The books of the mood and the page limit, or the error the model reads when maxPages is not a number.
-export function searchBooks(args) {
-  const limit = readMaxPages(args.maxPages);
-  if ('error' in limit) {
-    return limit;
-  }
-  const mood = typeof args.mood === 'string' ? args.mood.toLowerCase() : null;
-  return { books: BOOKS.filter((book) => (!mood || book.mood.includes(mood)) && book.pages <= limit.maxPages) };
-}

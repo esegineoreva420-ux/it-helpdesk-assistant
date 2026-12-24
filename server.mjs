@@ -16,8 +16,8 @@ const PORT = 7107;
 // server share one origin.
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN ?? '';
 
-function bookServer() {
-  const server = new Server({ name: 'bookshop', version: '0.1.0' }, { capabilities: { tools: {} } });
+function helpDeskServer() { 
+  const server = new Server({ name: 'it-helpdesk-assistant', version: '0.1.0' }, { capabilities: { tools: {} } });
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: BOOK_TOOLS }));
   server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
     if (params.name !== SEARCH_BOOKS) {
@@ -27,7 +27,7 @@ function bookServer() {
     if ('error' in found) {
       return { isError: true, content: [{ type: 'text', text: found.error }] };
     }
-    return { content: [{ type: 'text', text: JSON.stringify(found.books) }] };
+    return { content: [{ type: 'text', text: JSON.stringify(found.issues) }] };
   });
   return server;
 }
