@@ -1,66 +1,102 @@
-# AI Connect example: a chat on a plain HTML page
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/tensorpass/aiconnect/tree/main/examples/web-components?file=index.html)
+# IT Help Desk Assistant
 
-A bookshop page with no build step. One script tag from jsDelivr adds `<aiconnect-chat>`. The chat queries the shop's catalog through the MCP server that `server.mjs` runs at `/api/mcp`. Each answer runs on the visitor's own AI account.
+An AI-powered IT support assistant built with the TensorPass AI Connect SDK. It helps users troubleshoot common Windows, networking, DNS, DHCP, and Microsoft 365 issues using a custom IT knowledge base.
 
-## Run it
+## Project Overview
 
-On StackBlitz, the project installs and starts by itself. AI Wallet works on top level pages, so open the preview in its own tab with the arrow at the top right of the preview, then connect your AI from the chat. Inside the editor's preview, the chat shows the OpenRouter sign in.
+The IT Help Desk Assistant combines AI-powered responses with a structured troubleshooting knowledge base.
 
-On your computer:
+When a user submits a question, the AI can call the project's MCP tool, `search_it_knowledge`, to retrieve relevant troubleshooting information and use it to generate practical, step-by-step guidance.
+
+## Features
+
+- Windows internet connectivity troubleshooting
+- DNS resolution troubleshooting
+- DHCP and APIPA address troubleshooting
+- Microsoft 365 sign-in troubleshooting
+- Windows Blue Screen of Death (BSOD) guidance
+- Step-by-step troubleshooting instructions
+- Escalation recommendations for issues requiring further investigation
+
+## How It Works
+
+1. The user submits an IT support question through the chat interface.
+2. TensorPass AI Connect makes the `search_it_knowledge` MCP tool available to the AI.
+3. The MCP server searches the custom IT knowledge base.
+4. Relevant troubleshooting information is returned to the AI.
+5. The AI uses the retrieved information to formulate a helpful response.
+
+## Technology Stack
+
+- JavaScript (ES Modules)
+- HTML and CSS
+- Node.js
+- TensorPass AI Connect Web Components
+- Model Context Protocol (MCP)
+- StackBlitz WebContainers
+
+## Project Structure
+
+- `index.html` — Chat interface and TensorPass integration.
+- `server.mjs` — Node.js server and MCP tool handler.
+- `catalog.mjs` — IT troubleshooting knowledge base and search logic.
+- `catalog.test.mjs` — Tests for knowledge-base search.
+- `cors.mjs` — Cross-origin request handling.
+- `cors.test.mjs` — Tests for CORS handling.
+
+## Getting Started
+
+### Requirements
+
+- Node.js
+- npm
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/esegineoreva420-ux/it-helpdesk-assistant.git
+cd it-helpdesk-assistant
+```
+
+Install dependencies:
 
 ```bash
 npm install
+```
+
+Start the application:
+
+```bash
 npm start
 ```
 
-The page is at http://localhost:7107.
+Open the local application at:
 
-## A chat on another site
+`http://localhost:7107`
 
-A site built in GoHighLevel, Webflow, Wix, Squarespace or Framer takes the script tag and `<aiconnect-chat>` as
-pasted code, and has no way to serve `/api/mcp` on its own domain. Run this server where you can, and point the
-chat at it with `mcp="https://tools.example.com/api/mcp"`. Name the site so the browser may read the tools:
+### Testing
+
+Run the project tests:
 
 ```bash
-ALLOWED_ORIGIN=https://mysite.example npm start
+node --test
 ```
 
-`ALLOWED_ORIGIN` takes several sites separated by commas, or `*` for any site. A preflight from an allowed site
-gets 204 with that site in `Access-Control-Allow-Origin`, the method POST, the request headers the preflight
-names, `Access-Control-Max-Age: 600`, and `mcp-session-id` exposed. The client of the MCP revision of 28 July
-2026 sends `mcp-method` and `mcp-name`, and an `Mcp-Param` header for each argument a tool marks, so the server
-allows the headers each preflight names. A request from any other origin gets 403, as the
-MCP specification asks. The page the server serves itself needs no allow list.
+## Example Questions
 
-## Another language
+- My Windows computer cannot connect to the internet. What should I check?
+- Why is my computer receiving an APIPA address?
+- How do I troubleshoot DNS resolution failures?
+- I cannot sign in to Microsoft 365. What should I do?
+- My Windows computer keeps displaying a blue screen. How can I investigate it?
 
-`locale` gives the chat its copy and its direction. An Arabic page sets the language and the direction on its root,
-and `locale="ar"` on the chat:
+## Project Status
 
-```html
-<html lang="ar" dir="rtl">
-  …
-  <aiconnect-chat locale="ar" variant="inline" mcp="/api/mcp" heading="مساعد المكتبة" credit
-    system="تقترح كتبًا من فهرس هذا الموقع. ابحث في الفهرس قبل كل اقتراح. أجب بلغة الزائر."
-    suggestions='["كتاب هادئ لهذه الليلة", "مغامرة في أقل من 320 صفحة"]'
-    tool-labels='{"search_books": "البحث في الفهرس"}'></aiconnect-chat>
-</html>
-```
+Working MVP. The MCP knowledge-base search has been tested, and the chat interface has successfully retrieved IT troubleshooting information through TensorPass AI Connect.
 
-The model picks `mood` among the words of the catalog's enum, so a catalog in Arabic lists its moods in Arabic, spelled
-as its books carry them. A mood written another way, such as the colloquial هادي for هادئ, finds no book. Leave
-`letter-spacing` off an Arabic heading, such as the `-0.02em` of this page's `h1`, since Arabic letters join within a
-word and added spacing pulls them apart.
+## Author
 
-## Files
-
-| File | What it does |
-|---|---|
-| `index.html` | The page, the script tag and the chat element with its system prompt, suggestions and tool labels |
-| `server.mjs` | Serves the page and the Streamable HTTP MCP server at `/api/mcp` |
-| `catalog.mjs` | The five books and the `search_books` tool |
-| `cors.mjs` | The answers to a browser on another origin, tested in `cors.test.mjs` |
-
-The [Web Components guide](https://tensorpass.app/docs/modules/web-components) lists every attribute of the chat.
+**GitHub:** [@esegineoreva420-ux](https://github.com/esegineoreva420-ux)

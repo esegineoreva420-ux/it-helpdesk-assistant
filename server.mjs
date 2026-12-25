@@ -36,7 +36,7 @@ async function handleMcp(request, response) {
   if (prepareMcp(request, response, ALLOWED_ORIGIN)) {
     return;
   }
-  const server = bookServer();
+  const server = helpDeskServer();
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
   response.on('close', () => {
     void transport.close();
@@ -58,4 +58,4 @@ createServer((request, response) => {
     console.error(error);
     response.writeHead(500).end();
   });
-}).listen(PORT, () => console.log(`Bookshop on http://localhost:${PORT}`));
+}).listen(PORT, () => console.log(`IT Help Desk Assistant on http://localhost:${PORT}`));
