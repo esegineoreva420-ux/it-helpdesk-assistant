@@ -1,4 +1,4 @@
-// Serves index.html and the bookshop's MCP server at /api/mcp, the way a real site serves its tools.
+// Serves the IT Help Desk Assistant and its MCP troubleshooting server at /api/mcp.
 // The MCP server answers statelessly over Streamable HTTP, one server and transport per request.
 // The transport reads the body so malformed JSON gets a JSON-RPC parse error. A request from another origin goes
 // through only when ALLOWED_ORIGIN names it, and gets 403 otherwise (cors.mjs).
